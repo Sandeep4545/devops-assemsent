@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: crawlers
+resources:
+  - namespace.yaml
+  - vendor-squid/deploy-vendor-a.yaml
+  - vendor-squid/service-vendor-a.yaml
+  - vendor-squid/deploy-vendor-b.yaml
+  - vendor-squid/service-vendor-b.yaml
+  - vendor-squid/deploy-vendor-c.yaml
+  - vendor-squid/service-vendor-c.yaml
+  - envoy-config/configmap-envoy.yaml
+  - crawler/serviceaccount.yaml
+  - crawler/deployment.yaml
+  - observability/prometheus-configmap.yaml
+  - rbac/serviceaccount-prometheus.yaml
+  - rbac/clusterrole-scrape.yaml
+  - rbac/clusterrolebinding-scrape.yaml
+  - observability/prometheus-deploy.yaml
+  - observability/prometheus-service.yaml
+  - observability/grafana-datasource-configmap.yaml
+  - observability/grafana-deploy.yaml
+  - observability/grafana-service.yaml
+  - observability/grafana-dashboard-configmap.yaml

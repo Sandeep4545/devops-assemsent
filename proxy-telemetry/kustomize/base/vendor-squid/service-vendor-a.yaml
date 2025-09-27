@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vendor-a
+  namespace: crawlers
+spec:
+  selector: {app: vendor-a}
+  ports:
+  - name: http-proxy
+    port: 3128
+    targetPort: 3128

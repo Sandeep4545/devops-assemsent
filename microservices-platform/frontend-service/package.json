@@ -1,0 +1,6 @@
+{
+  "name": "frontend-service",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"build": "echo '<html><body><h1>Frontend</h1></body></html>' > dist/index.html"}
+}

@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crawler
+  namespace: crawlers
+spec:
+  replicas: 5
+  selector:
+    matchLabels: {app: crawler}
+  template:
+    metadata:
+      labels:
+        app: crawler
+        proxy.vendor: vendor-a
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9901"
+        prometheus.io/path: /stats/prometheus
+    spec:
+      serviceAccountName: crawler-sa
+      containers:
+      - name: app
+        image: proxy-telemetry-loadgen:latest
+        env:
+        - name: HTTP_PROXY
+          value: http://127.0.0.1:15000
+        - name: HTTPS_PROXY
+          value: http://127.0.0.1:15000
+        - name: TARGETS
+          value: "https://example.com,https://httpbin.org/get,http://neverssl.com"
+        - name: QPS
+          value: "2"
+        - name: DURATION
+          value: "0"
+        - name: PROXY_VENDOR
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['proxy.vendor']
+        resources:
+          requests: {cpu: "50m", memory: "64Mi"}
+          limits:   {cpu: "200m", memory: "128Mi"}
+      - name: envoy
+        image: envoyproxy/envoy:v1.31.0
+        args: ["-c","/etc/envoy/envoy.yaml","--log-level","info"]
+        ports:
+        - containerPort: 15000
+        - containerPort: 9901
+        env:
+        - name: PROXY_CLUSTER
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['proxy.vendor']
+        volumeMounts:
+        - name: envoy-config
+          mountPath: /etc/envoy
+      volumes:
+      - name: envoy-config
+        configMap:
+          name: envoy-config

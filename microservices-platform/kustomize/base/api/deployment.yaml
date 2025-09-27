@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api-service, namespace: app}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: api-service}}
+  template:
+    metadata: {labels: {app: api-service}}
+    spec:
+      containers:
+      - name: api
+        image: api-service:latest
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 8080}]
+        envFrom: [{configMapRef: {name: api-config}}]
+        readinessProbe: {httpGet: {path: /healthz, port: 8080}, initialDelaySeconds: 3}
+        livenessProbe:  {httpGet: {path: /healthz, port: 8080}, initialDelaySeconds: 10}
+        resources:
+          requests: {cpu: "100m", memory: "128Mi"}
+          limits:   {cpu: "500m", memory: "256Mi"}

@@ -1,0 +1,7 @@
+{
+  "name": "api-service",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {"start": "node src/index.js", "test": "echo 'OK'"},
+  "dependencies": {"express": "^4.19.2","pg": "^8.12.0","amqplib": "^0.10.5"}
+}

@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard
+  namespace: crawlers
+  labels:
+    grafana_dashboard: "1"
+data:
+  proxy-usage.json: |
+    {
+      "annotations": {"list": []},
+      "panels": [
+        {"type": "stat","title": "Requests (rate)",
+         "targets": [{"expr": "sum(rate(envoy_http_downstream_rq_total[5m]))"}]},
+        {"type": "graph","title": "Bytes Sent per Vendor",
+         "targets": [{"expr": "sum by (pod,cluster) (rate(envoy_cluster_upstream_cx_tx_bytes_total[5m]))"}]},
+        {"type": "graph","title": "Bytes Received per Vendor",
+         "targets": [{"expr": "sum by (pod,cluster) (rate(envoy_cluster_upstream_cx_rx_bytes_total[5m]))"}]}
+      ],
+      "schemaVersion": 39,
+      "title": "Proxy Usage"
+    }
